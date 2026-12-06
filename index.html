@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEXICHAIN PRIME — Английские Слова & Обучение</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          },
+          colors: {
+            obsidian: '#070B14',
+            surface: '#0F1629',
+            card: '#141D35'
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <div class="ambient-glow"></div>
+
+  <div class="relative z-10 flex flex-col min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-500/15">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <!-- Logo -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/25">
+            <i data-lucide="link-2" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-tight text-base sm:text-lg bg-gradient-to-r from-indigo-400 via-violet-300 to-cyan-300 bg-clip-text text-transparent dark:from-indigo-300 dark:to-cyan-300">LEXICHAIN</span>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-indigo-500/20 text-indigo-400 border border-indigo-400/30">PRIME</span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">База: <span id="headerDbCount" class="font-mono font-semibold text-cyan-400">61 900+</span> англ. слов</p>
+          </div>
+        </div>
+
+        <!-- Main Navigation Tabs -->
+        <nav class="flex items-center gap-1 p-1 rounded-xl bg-slate-900/10 dark:bg-slate-950/50 border border-slate-500/15">
+          <button type="button" data-tab="game" class="nav-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all bg-indigo-600 text-white shadow-md shadow-indigo-500/25">
+            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+            <span>Игра</span>
+          </button>
+          <button type="button" data-tab="study" class="nav-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all text-slate-500 dark:text-slate-300 hover:text-indigo-400">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span class="hidden xs:inline sm:inline">Изучение</span>
+          </button>
+          <button type="button" data-tab="database" class="nav-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all text-slate-500 dark:text-slate-300 hover:text-indigo-400">
+            <i data-lucide="database" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">База слов</span>
+          </button>
+        </nav>
+
+        <!-- Utility Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btnSoundToggle" title="Звуковые эффекты" class="w-9 h-9 rounded-lg glass-panel flex items-center justify-center text-slate-400 hover:text-indigo-400 transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btnAutoSpeak" title="Авто-озвучка слов бота" class="w-9 h-9 rounded-lg glass-panel flex items-center justify-center text-slate-400 hover:text-cyan-400 transition">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btnThemeToggle" title="Сменить тему" class="w-9 h-9 rounded-lg glass-panel flex items-center justify-center text-slate-400 hover:text-amber-400 transition">
+            <i data-lucide="sun" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+      <!-- ==================== TAB 1: GAME ARENA ==================== -->
+      <section id="view-game" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left / Main Arena (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+
+          <!-- Mode & Controls Bar -->
+          <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-mode="bot-easy" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition border bg-indigo-500/20 text-indigo-300 border-indigo-400/40">
+                🤖 Бот: Лёгкий
+              </button>
+              <button type="button" data-mode="bot-medium" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-transparent text-slate-400 hover:bg-slate-500/10">
+                ⚡ Бот: Средний
+              </button>
+              <button type="button" data-mode="bot-hard" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-transparent text-slate-400 hover:bg-slate-500/10">
+                🔥 Бот: Профи
+              </button>
+              <button type="button" data-mode="blitz" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-transparent text-slate-400 hover:bg-slate-500/10">
+                ⏱ Блиц 15с
+              </button>
+              <button type="button" data-mode="pvp" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-transparent text-slate-400 hover:bg-slate-500/10">
+                👥 2 Игрока
+              </button>
+            </div>
+            <button type="button" id="btnNewGame" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 dark:bg-slate-800/80 border border-slate-600/40 flex items-center gap-1.5 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Новая игра</span>
+            </button>
+          </div>
+
+          <!-- Active Turn & Target Letter Banner -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div id="targetLetterBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 flex flex-col items-center justify-center shadow-xl shadow-indigo-500/30 shrink-0">
+                  <span class="text-[10px] uppercase tracking-widest text-indigo-100/80 font-bold">Буква</span>
+                  <span id="targetLetterDisplay" class="text-3xl sm:text-4xl font-black text-white font-mono leading-none mt-0.5">A-Z</span>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span id="turnOwnerBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">Ваш ход</span>
+                    <span id="chainCountBadge" class="text-xs font-mono text-slate-400">Цепочка: 0</span>
+                  </div>
+                  <h1 id="turnHeadline" class="text-lg sm:text-xl font-bold mt-1.5">Напишите любое английское слово, чтобы начать!</h1>
+                  <p id="turnSubtext" class="text-xs sm:text-sm text-slate-400 mt-0.5">Например: <button type="button" class="quick-start-word underline decoration-dotted text-cyan-400 hover:text-cyan-300 font-mono">cat</button>, <button type="button" class="quick-start-word underline decoration-dotted text-cyan-400 hover:text-cyan-300 font-mono">apple</button> или <button type="button" class="quick-start-word underline decoration-dotted text-cyan-400 hover:text-cyan-300 font-mono">dragon</button></p>
+                </div>
+              </div>
+
+              <!-- Blitz Timer (shown in Blitz mode) -->
+              <div id="blitzTimerWrap" class="hidden flex-col items-end min-w-[96px]">
+                <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Таймер</span>
+                <span id="blitzTimeText" class="text-3xl font-black font-mono text-amber-400">15s</span>
+              </div>
+            </div>
+            <!-- Progress bar for Blitz -->
+            <div id="blitzBarTrack" class="hidden w-full h-1.5 bg-slate-800/80 rounded-full mt-4 overflow-hidden">
+              <div id="blitzBarFill" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 transition-all duration-200" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Word Chain Stream -->
+          <div class="glass-panel rounded-2xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-500/15">
+              <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                <i data-lucide="git-commit-horizontal" class="w-4 h-4 text-indigo-400"></i>
+                <span>Цепочка слов</span>
+              </div>
+              <span class="text-[11px] text-slate-400">Нажмите 🔊 на слове для озвучки</span>
+            </div>
+
+            <div id="chainStream" class="custom-scroll h-[320px] sm:h-[360px] overflow-y-auto pr-1 space-y-2.5 flex flex-col">
+              <!-- Empty state rendered by JS -->
+            </div>
+
+            <!-- Input Area -->
+            <form id="wordForm" class="mt-4 pt-3 border-t border-slate-500/15">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                  <input
+                    id="wordInput"
+                    type="text"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="Введите английское слово (например, cat)..."
+                    class="w-full h-12 pl-4 pr-20 rounded-xl bg-slate-900/10 dark:bg-slate-950/70 border border-slate-500/25 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 outline-none text-base font-mono font-semibold transition"
+                  />
+                  <span id="inputMatchPill" class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-500/15 text-slate-400">EN</span>
+                </div>
+                <div class="flex gap-2">
+                  <button type="submit" id="btnSubmitWord" class="flex-1 sm:flex-none h-12 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25 transition active:scale-[0.98]">
+                    <span>Отправить</span>
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" id="btnHint" title="Получить подсказку" class="h-12 px-4 rounded-xl glass-panel hover:border-amber-400/50 text-amber-400 font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                    <span id="hintCountLabel">3</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Validation Error / Unknown Word Add Prompt -->
+              <div id="feedbackBox" class="hidden mt-3 rounded-xl p-3 text-sm animate-pop"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Stats, Rules, Used Words (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <!-- KPI Stats Grid -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="glass-panel rounded-2xl p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Очки</div>
+              <div id="statScore" class="text-2xl font-black font-mono text-indigo-400 mt-1">0</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Рекорд: <span id="statBestScore" class="font-mono text-emerald-400 font-semibold">0</span></div>
+            </div>
+            <div class="glass-panel rounded-2xl p-3.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Серия</div>
+              <div class="flex items-baseline gap-1.5 mt-1">
+                <span id="statStreak" class="text-2xl font-black font-mono text-amber-400">0</span>
+                <span class="text-xs text-slate-400">слов</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Макс: <span id="statBestStreak" class="font-mono text-cyan-400 font-semibold">0</span></div>
+            </div>
+          </div>
+
+          <!-- Game Over Card (hidden until Blitz timeout or surrender) -->
+          <div id="gameOverBanner" class="hidden glass-panel rounded-2xl p-4 border-rose-500/40 bg-rose-500/10 animate-pop">
+            <div class="flex items-center gap-2 text-rose-400 font-extrabold text-base">
+              <i data-lucide="flag" class="w-5 h-5"></i>
+              <span id="gameOverTitle">Игра окончена!</span>
+            </div>
+            <p id="gameOverDesc" class="text-xs text-slate-300 mt-1.5"></p>
+            <button type="button" id="btnPlayAgain" class="mt-3 w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition">
+              Сыграть ещё раз
+            </button>
+          </div>
+
+          <!-- Used Words Vault -->
+          <div class="glass-panel rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="ban" class="w-3.5 h-3.5 text-rose-400"></i>
+                <span>Использованные слова</span>
+              </h2>
+              <span id="usedWordsCount" class="text-xs font-mono px-2 py-0.5 rounded-full bg-slate-500/15 text-slate-400">0</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mb-3">Повтор слов запрещён правилами игры.</p>
+            <div id="usedWordsPills" class="custom-scroll max-h-44 overflow-y-auto flex flex-wrap gap-1.5">
+              <span class="text-xs text-slate-500 italic">Пока нет сыгранных слов...</span>
+            </div>
+          </div>
+
+          <!-- Quick Rules Card -->
+          <div class="glass-panel rounded-2xl p-4">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-2.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-cyan-400"></i>
+              <span>Правила LEXICHAIN</span>
+            </h2>
+            <ul class="space-y-2 text-xs text-slate-400 leading-relaxed">
+              <li class="flex items-start gap-2">
+                <span class="text-indigo-400 font-bold">1.</span>
+                <span>Следующее слово начинается с <strong class="text-amber-400">последней буквы</strong> предыдущего (<span class="font-mono text-cyan-400">caT → TickeT → TigeR</span>).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-indigo-400 font-bold">2.</span>
+                <span>Одно и то же слово <strong class="text-rose-400">нельзя писать дважды</strong> за партию.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-indigo-400 font-bold">3.</span>
+                <span>Слова проверяются по базе из <strong class="text-emerald-400">61 900+</strong> английских слов. Если программа не знает слово — вы можете <strong class="text-indigo-400">добавить его в базу</strong> прямо во время игры!</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: STUDY HUB (EN -> RU) ==================== -->
+      <section id="view-study" class="tab-view hidden flex flex-col gap-5">
+
+        <!-- Study Header & Progress -->
+        <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2.5">
+              <i data-lucide="graduation-cap" class="w-6 h-6 text-cyan-400"></i>
+              <span>Изучение английских слов (EN → RU)</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Учите слова с переводом, озвучкой и примерами, тренируйтесь на флеш-карточках и квизах.</p>
+          </div>
+          <div class="flex flex-col sm:items-end gap-1.5 min-w-[210px]">
+            <div class="flex items-center justify-between sm:justify-end gap-3 text-xs font-semibold">
+              <span class="text-slate-400">Прогресс изучения:</span>
+              <span id="studyProgressText" class="font-mono text-emerald-400 font-bold">0 / 215</span>
+            </div>
+            <div class="w-full sm:w-56 h-2.5 rounded-full bg-slate-800/80 overflow-hidden">
+              <div id="studyProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Sub-modes Switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1.5 p-1 rounded-xl glass-panel">
+            <button type="button" data-study-mode="dictionary" class="study-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white transition flex items-center gap-1.5">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <span>Словарь</span>
+            </button>
+            <button type="button" data-study-mode="flashcards" class="study-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-indigo-400 transition flex items-center gap-1.5">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+              <span>Флеш-карточки</span>
+            </button>
+            <button type="button" data-study-mode="quiz" class="study-mode-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-indigo-400 transition flex items-center gap-1.5">
+              <i data-lucide="brain" class="w-4 h-4"></i>
+              <span>Мини-квиз</span>
+            </button>
+          </div>
+
+          <!-- Category Filter (applies to Dictionary & Flashcards) -->
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="studyCategorySelect" class="h-10 px-3 rounded-xl glass-panel text-xs sm:text-sm font-semibold outline-none focus:border-indigo-500">
+              <option value="all">Все категории</option>
+              <option value="nature">🌿 Животные и природа</option>
+              <option value="travel">✈️ Путешествия и места</option>
+              <option value="tech">💻 Технологии и IT</option>
+              <option value="food">🍎 Еда и напитки</option>
+              <option value="life">🏠 Повседневная жизнь</option>
+              <option value="verbs">⚡ Действия и глаголы</option>
+              <option value="traits">✨ Эмоции и качества</option>
+              <option value="custom">⭐ Мои добавленные слова</option>
+            </select>
+            <div id="studySearchWrap" class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="studySearchInput" type="text" placeholder="Поиск EN или RU..." class="h-10 pl-9 pr-3 rounded-xl glass-panel text-xs sm:text-sm outline-none focus:border-indigo-500 w-44 sm:w-56" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Study Sub-view 1: Dictionary Grid -->
+        <div id="study-panel-dictionary" class="study-panel">
+          <div id="studyCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          <div id="studyEmptyState" class="hidden glass-panel rounded-2xl p-10 text-center text-slate-400">
+            <p class="font-semibold">Слова по вашему запросу не найдены.</p>
+          </div>
+        </div>
+
+        <!-- Study Sub-view 2: 3D Flashcards -->
+        <div id="study-panel-flashcards" class="study-panel hidden flex flex-col items-center py-4 gap-5">
+          <div class="text-xs font-mono text-slate-400">Карточка <span id="fcCounter" class="text-indigo-400 font-bold">1 / 1</span> — нажмите на карточку, чтобы перевернуть</div>
+
+          <div id="flashcardBox" class="perspective-1000 w-full max-w-md h-64 sm:h-72 cursor-pointer select-none">
+            <div id="flashcardInner" class="flashcard-inner">
+              <!-- Front (EN) -->
+              <div class="flashcard-face glass-panel rounded-3xl p-6 flex flex-col items-center justify-center text-center border-indigo-500/30 shadow-2xl">
+                <span id="fcCatBadge" class="px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-400 uppercase tracking-wider mb-4">Категория</span>
+                <div id="fcWordEn" class="text-4xl sm:text-5xl font-black font-mono tracking-tight">apple</div>
+                <button type="button" id="btnFcSpeak" class="mt-5 px-4 py-2 rounded-xl bg-slate-500/15 hover:bg-indigo-500/20 text-xs font-semibold flex items-center gap-1.5 transition">
+                  <i data-lucide="volume-2" class="w-4 h-4 text-cyan-400"></i>
+                  <span>Прослушать</span>
+                </button>
+              </div>
+              <!-- Back (RU) -->
+              <div class="flashcard-face flashcard-back glass-panel rounded-3xl p-6 flex flex-col items-center justify-center text-center border-emerald-500/35 bg-emerald-950/20 shadow-2xl">
+                <span class="text-[11px] uppercase tracking-widest text-emerald-400 font-bold mb-2">Перевод на русский</span>
+                <div id="fcWordRu" class="text-3xl sm:text-4xl font-extrabold text-emerald-300">яблоко</div>
+                <p id="fcExample" class="text-xs sm:text-sm text-slate-400 mt-4 italic max-w-xs"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" id="btnFcPrev" class="px-4 py-2.5 rounded-xl glass-panel hover:border-indigo-400/50 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              <span>Назад</span>
+            </button>
+            <button type="button" id="btnFcToggleLearned" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-500/25 transition">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span id="fcLearnedBtnText">Отметить выученным</span>
+            </button>
+            <button type="button" id="btnFcNext" class="px-4 py-2.5 rounded-xl glass-panel hover:border-indigo-400/50 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+              <span>Дальше</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Study Sub-view 3: Quick Quiz -->
+        <div id="study-panel-quiz" class="study-panel hidden max-w-xl mx-auto w-full">
+          <div class="glass-panel rounded-3xl p-6 text-center">
+            <div class="flex items-center justify-between text-xs font-mono text-slate-400 mb-5">
+              <span>Квиз EN → RU</span>
+              <span>Счёт: <strong id="quizScore" class="text-emerald-400">0</strong> | Серия: <strong id="quizStreak" class="text-amber-400">0</strong></span>
+            </div>
+            <div class="text-xs uppercase tracking-widest text-indigo-400 font-bold">Выберите правильный перевод</div>
+            <div class="flex items-center justify-center gap-3 mt-2 mb-6">
+              <h2 id="quizPromptWord" class="text-4xl font-black font-mono">tiger</h2>
+              <button type="button" id="btnQuizSpeak" class="w-10 h-10 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-400 flex items-center justify-center transition">
+                <i data-lucide="volume-2" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div id="quizFeedback" class="mt-4 text-sm font-semibold min-h-[24px]"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: DATABASE MANAGER ==================== -->
+      <section id="view-database" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left: Stats + Checker + Add Form (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="glass-panel rounded-2xl p-5">
+            <h1 class="text-lg font-extrabold flex items-center gap-2">
+              <i data-lucide="database" class="w-5 h-5 text-indigo-400"></i>
+              <span>База данных слов</span>
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Вся проверка слов в игре работает на встроенном словаре + ваших добавленных словах.</p>
+            <div class="grid grid-cols-3 gap-2.5 mt-4">
+              <div class="rounded-xl bg-slate-900/10 dark:bg-slate-950/60 p-3 border border-slate-500/15 text-center">
+                <div id="dbBuiltInCount" class="text-lg font-black font-mono text-cyan-400">61 904</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">Встроено</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/10 dark:bg-slate-950/60 p-3 border border-slate-500/15 text-center">
+                <div id="dbStudyCount" class="text-lg font-black font-mono text-emerald-400">215</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">EN→RU</div>
+              </div>
+              <div class="rounded-xl bg-slate-900/10 dark:bg-slate-950/60 p-3 border border-slate-500/15 text-center">
+                <div id="dbCustomCount" class="text-lg font-black font-mono text-amber-400">0</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">Ваши слова</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant Word Checker -->
+          <div class="glass-panel rounded-2xl p-5">
+            <h2 class="text-sm font-bold flex items-center gap-2 mb-3">
+              <i data-lucide="search-check" class="w-4 h-4 text-cyan-400"></i>
+              <span>Проверить слово в базе</span>
+            </h2>
+            <div class="flex gap-2">
+              <input id="dbCheckInput" type="text" placeholder="Например: galaxy" class="flex-1 h-10 px-3 rounded-xl bg-slate-900/10 dark:bg-slate-950/60 border border-slate-500/20 text-sm font-mono outline-none focus:border-cyan-400" />
+              <button type="button" id="btnDbCheck" class="px-4 h-10 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">Проверить</button>
+            </div>
+            <div id="dbCheckResult" class="mt-3 text-xs min-h-[20px]"></div>
+          </div>
+
+          <!-- Add Word Manually -->
+          <form id="dbAddForm" class="glass-panel rounded-2xl p-5 space-y-3">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+              <span>Добавить новое слово в базу</span>
+            </h2>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Английское слово (только латиница) *</label>
+              <input id="dbNewEn" type="text" required placeholder="например, cyberpunk" class="w-full h-10 px-3 rounded-xl bg-slate-900/10 dark:bg-slate-950/60 border border-slate-500/20 text-sm font-mono outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1">Перевод на русский (необязательно)</label>
+              <input id="dbNewRu" type="text" placeholder="например, киберпанк" class="w-full h-10 px-3 rounded-xl bg-slate-900/10 dark:bg-slate-950/60 border border-slate-500/20 text-sm outline-none focus:border-indigo-500" />
+            </div>
+            <button type="submit" class="w-full h-10 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold shadow-lg shadow-emerald-500/20 transition">
+              Сохранить слово в базу данных
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: Custom Added Words List + Export/Import (7 cols) -->
+        <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-500/15">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="star" class="w-4 h-4 text-amber-400"></i>
+                <span>Пользовательские слова в базе</span>
+              </h2>
+              <p class="text-[11px] text-slate-400">Сохраняются локально в браузере и сразу доступны в игре и в разделе «Изучение».</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnExportDb" class="px-3 py-1.5 rounded-lg glass-panel hover:border-indigo-400/50 text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>Экспорт JSON</span>
+              </button>
+              <label class="px-3 py-1.5 rounded-lg glass-panel hover:border-cyan-400/50 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Импорт JSON</span>
+                <input id="inputImportDb" type="file" accept=".json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div id="customWordsList" class="mt-4 space-y-2 max-h-[420px] overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Add Unknown Word During Gameplay -->
+  <div id="addWordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 border-indigo-500/35 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="database-zap" class="w-5 h-5 text-indigo-400"></i>
+          <span>Добавить слово в базу сайта</span>
+        </h3>
+        <button type="button" id="btnCloseModal" class="w-8 h-8 rounded-lg hover:bg-slate-500/15 flex items-center justify-center text-slate-400">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4">Программа не нашла это слово в стандартном словаре. Добавьте его в базу данных — оно сохранится навсегда и сразу засчитается в текущей игре!</p>
+      <form id="modalAddForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Английское слово</label>
+          <input id="modalWordEn" type="text" readonly class="w-full h-10 px-3 rounded-xl bg-slate-900/20 dark:bg-slate-950/80 border border-indigo-500/30 font-mono font-bold text-indigo-400 outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-400 mb-1">Перевод на русский (для раздела «Изучение»)</label>
+          <input id="modalWordRu" type="text" placeholder="Введите перевод (необязательно)" class="w-full h-10 px-3 rounded-xl bg-slate-900/10 dark:bg-slate-950/60 border border-slate-500/25 text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="btnCancelModal" class="flex-1 h-10 rounded-xl glass-panel text-xs font-bold text-slate-400 hover:text-slate-200 transition">Отмена</button>
+          <button type="submit" class="flex-1 h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white text-xs font-bold shadow-lg transition">Добавить и сыграть</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="dictionary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
